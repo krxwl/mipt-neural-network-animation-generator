@@ -2,7 +2,7 @@ version: v1
 models:
   dir: "/mnt/disk/worker-service/models"
 device:
-  gpu_mem: 60GiB
+  gpu_mem: 76GiB
 outputs:
   dir: "/mnt/disk/worker-service/assets/outputs"
   retries: 2

@@ -8,8 +8,8 @@ from src.domain.worker.device.Device import Device
 
 
 GB = 1024 ** 3
-WEIGHTS_GPU_MEM = 28 * GB
-ACTIVATIONS_GPU_MEM = 6 * GB
+WEIGHTS_GPU_MEM = 18 * GB
+ACTIVATIONS_GPU_MEM = 8 * GB
 GPU_MEM = WEIGHTS_GPU_MEM + ACTIVATIONS_GPU_MEM
 CPU_MEM = 28 * GB
 

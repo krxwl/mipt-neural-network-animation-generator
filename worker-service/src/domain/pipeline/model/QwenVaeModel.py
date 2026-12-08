@@ -8,7 +8,7 @@ from src.domain.worker.device.eviction.event import ModelInferencedEvent
 
 GB = 1024 ** 3
 WEIGHTS_GPU_MEM = 1 * GB
-ACTIVATIONS_GPU_MEM = 3 * GB
+ACTIVATIONS_GPU_MEM = 4 * GB
 GPU_MEM = WEIGHTS_GPU_MEM + ACTIVATIONS_GPU_MEM
 CPU_MEM = 2 * GB
 

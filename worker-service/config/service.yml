@@ -1,10 +1,10 @@
 version: v1
 
 models:
-  dir: models
+  dir: "/mnt/disk/worker-service/models"
 
 device:
-  gpu_mem: 60GiB
+  gpu_mem: 76GiB
 
 storage:
   type: aws
