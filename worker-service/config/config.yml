@@ -1,9 +1,9 @@
 version: v1
 models:
-  dir: "./models"
+  dir: "/mnt/disk/worker-service/models"
 device:
   gpu_mem: 60GiB
 outputs:
-  dir: "./assets/outputs"
+  dir: "/mnt/disk/worker-service/assets/outputs"
   retries: 2
   timeout: 10s
