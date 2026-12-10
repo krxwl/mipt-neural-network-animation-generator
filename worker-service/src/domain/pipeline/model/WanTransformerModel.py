@@ -1,4 +1,5 @@
 import torch
+from diffusers.loaders import WanLoraLoaderMixin
 from diffusers.models.transformers.transformer_wan import WanTransformer3DModel
 
 from src.domain.pipeline.model.Model import Model
@@ -14,10 +15,21 @@ CPU_MEM = 28 * GB
 DEVICE = "cuda"
 DTYPE = torch.bfloat16
 
+LIGHTNING_LORA_REPO = "Kijai/WanVideo_comfy"
+LIGHTNING_LORA_WEIGHT = (
+    "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors"
+)
+LIGHTNING_LORA_ADAPTER = "lightning"
+
 
 class WanTransformerModel(Model):
     def __init__(
-        self, device: Device, model_dir: str, hf_path: str, subfolder: str,
+        self,
+        device: Device,
+        model_dir: str,
+        hf_path: str,
+        subfolder: str,
+        lora_scale: float = 1.0,
     ) -> None:
         super().__init__(
             id=f"{hf_path}:{subfolder}",
@@ -28,6 +40,7 @@ class WanTransformerModel(Model):
         self._model_dir = model_dir
         self._hf_path = hf_path
         self._subfolder = subfolder
+        self._lora_scale = lora_scale
         self._transformer: WanTransformer3DModel | None = None
 
         config = WanTransformer3DModel.load_config(
@@ -44,6 +57,23 @@ class WanTransformerModel(Model):
             cache_dir=self._model_dir,
             subfolder=self._subfolder,
             torch_dtype=DTYPE,
+        )
+        lora_state_dict, lora_metadata = WanLoraLoaderMixin.lora_state_dict(
+            LIGHTNING_LORA_REPO,
+            weight_name=LIGHTNING_LORA_WEIGHT,
+            cache_dir=self._model_dir,
+            return_lora_metadata=True,
+        )
+        WanLoraLoaderMixin.load_lora_into_transformer(
+            lora_state_dict,
+            transformer,
+            adapter_name=LIGHTNING_LORA_ADAPTER,
+            low_cpu_mem_usage=True,
+            metadata=lora_metadata,
+        )
+        transformer.set_adapters(
+            [LIGHTNING_LORA_ADAPTER],
+            adapter_weights=[self._lora_scale],
         )
         transformer.to(DEVICE)  # type: ignore[arg-type]
         transformer.eval()

@@ -19,7 +19,9 @@ from structlog.stdlib import BoundLogger
 from transformers import AutoTokenizer
 
 from src.domain.pipeline.model.WanTextEncoderModel import WanTextEncoderModel
-from src.domain.pipeline.model.WanTransformerModel import WanTransformerModel
+from src.domain.pipeline.model.WanTransformerModel import (
+    WanTransformerModel,
+)
 from src.domain.pipeline.model.WanVaeModel import WanVaeModel
 from src.domain.worker.device.Device import Device
 from src.domain.worker.device.eviction.event import ModelInferencedEvent
@@ -35,9 +37,9 @@ TRANSFORMER_2_SUBFOLDER = "transformer_2"
 DEFAULT_HEIGHT = 480
 DEFAULT_WIDTH = 832
 DEFAULT_NUM_FRAMES = 81
-DEFAULT_NUM_INFERENCE_STEPS = 40
-DEFAULT_GUIDANCE_SCALE_HIGH = 3.5
-DEFAULT_GUIDANCE_SCALE_LOW = 3.5
+DEFAULT_NUM_INFERENCE_STEPS = 8
+DEFAULT_GUIDANCE_SCALE_HIGH = 1.0
+DEFAULT_GUIDANCE_SCALE_LOW = 1.0
 DEFAULT_MAX_SEQUENCE_LENGTH = 512
 DEFAULT_BOUNDARY_RATIO = 0.875
 
@@ -125,11 +127,11 @@ class Wan22ImageToVideoPipeline:
         )
         self._transformer_high = WanTransformerModel(
             device=device, model_dir=model_dir, hf_path=hf_path,
-            subfolder=TRANSFORMER_SUBFOLDER,
+            subfolder=TRANSFORMER_SUBFOLDER, lora_scale=3.0,
         )
         self._transformer_low = WanTransformerModel(
             device=device, model_dir=model_dir, hf_path=hf_path,
-            subfolder=TRANSFORMER_2_SUBFOLDER,
+            subfolder=TRANSFORMER_2_SUBFOLDER, lora_scale=1.5,
         )
 
         tokenizer = AutoTokenizer.from_pretrained(
