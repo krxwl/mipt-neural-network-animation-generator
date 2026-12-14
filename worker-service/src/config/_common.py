@@ -37,7 +37,7 @@ class WanLightningLoRA(_Strict):
         "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors"
     )
     high_noise_scale: float = Field(default=3.0, ge=0)
-    low_noise_scale: float = Field(default=1.5, ge=0)
+    low_noise_scale: float = Field(default=1.0, ge=0)
 
 
 def format_errors(error: ValidationError) -> str:

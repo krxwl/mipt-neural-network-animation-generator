@@ -17,6 +17,7 @@ dependencies = [
     "pillow>=12.1.1",
     "regex>=2024.11.6",
     "torch>=2.11.0",
+    "torchvision>=0.26.0,<0.27.0",
     "transformers>=5.7.0",
     # Common runtime
     "argcomplete>=3.6.3",

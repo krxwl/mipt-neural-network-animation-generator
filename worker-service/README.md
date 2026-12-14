@@ -181,9 +181,11 @@ worker-service/
 ### Ускорение генерации Wan2.2
 
 Для `animate` по умолчанию подключена LightX2V LoRA из
-`Kijai/WanVideo_comfy`. High-noise и low-noise эксперты загружают свои части
-адаптера; стандартные параметры ускоренного режима — 4 шага и CFG 1.0.
-Файл адаптера загружается с Hugging Face при первой загрузке каждого эксперта.
+`Kijai/WanVideo_comfy`. High-noise и low-noise эксперты загружают адаптер
+независимо; стандартные параметры ускоренного режима — 4 шага, CFG 1.0 и
+граница между экспертами 0.9.
+Файл адаптера скачивается с Hugging Face при первом запуске и подключается к
+обоим экспертам.
 
 В конфигурации `capabilities.animate` можно задать число шагов и CFG:
 
@@ -193,7 +195,7 @@ capabilities:
     num_inference_steps: 4
     guidance_scale: 1.0
     guidance_scale_2: 1.0
-    boundary_ratio: 0.5
+    boundary_ratio: 0.9
 ```
 
 Чтобы сравнить базовую генерацию без LoRA, укажите `lora: null`; если число
