@@ -192,13 +192,18 @@ worker-service/
 ```yaml
 capabilities:
   animate:
+    lora:
+      repo_id: Kijai/WanVideo_comfy
+      weight_name: Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors
+      high_noise_scale: 3.0
+      low_noise_scale: 1.0
     num_inference_steps: 4
     guidance_scale: 1.0
     guidance_scale_2: 1.0
     boundary_ratio: 0.9
 ```
 
-Чтобы сравнить базовую генерацию без LoRA, укажите `lora: null`; если число
+В конфигурации `lora: null` отключает адаптер. Если число
 шагов и CFG не заданы, пайплайн вернётся к 40 шагам и CFG 3.5 для обоих
 экспертов. LoRA можно переопределить полями `repo_id`, `weight_name`,
 `high_noise_scale` и `low_noise_scale`.

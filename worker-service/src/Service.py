@@ -266,7 +266,7 @@ class Service:
         self._stable_normal_normal_map = StableNormal01NormalMapPipeline(
             device=device,
             model=stable_normal,
-            batch_size=1,
+            batch_size=4,
             hf_path=config.capabilities.norm_map.hf_path,
         )
 
