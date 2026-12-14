@@ -582,8 +582,14 @@ class StableNormalPipeline(StableDiffusionControlNetPipeline):
         # 5. dino guider features obtaining
         ## TODO different case-1
         dino_features = self.prior(image)
-        # The DINO prior can return float32 while the ControlNet runs in bf16.
-        dino_features = dino_features.to(dtype=self.dino_controlnet.dtype)
+        # The ControlNet can be CPU-offloaded, so match both input dtype and device.
+        dino_embedding_conv = (
+            self.dino_controlnet.dino_controlnet_cond_embedding.conv_in
+        )
+        dino_features = dino_features.to(
+            device=dino_embedding_conv.weight.device,
+            dtype=dino_embedding_conv.weight.dtype,
+        )
         dino_features = self.dino_controlnet.dino_controlnet_cond_embedding(
             dino_features,
         )
