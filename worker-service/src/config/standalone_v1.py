@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BeforeValidator, ByteSize, Field, ValidationError
 
-from ._common import Duration, _Strict, format_errors
+from ._common import Duration, WanLightningLoRA, _Strict, format_errors
 
 
 _DEFAULT_GPU_MEM = 80 * 1024 ** 3
@@ -53,6 +53,11 @@ class QwenImageEditStandPipeline(_QwenImageEditBase):
 class Wan22AnimatePipeline(_Strict):
     type: Literal["Wan22AnimatePipeline"] = "Wan22AnimatePipeline"
     hf_path: str = "Wan-AI/Wan2.2-I2V-A14B-Diffusers"
+    lora: WanLightningLoRA | None = Field(default_factory=WanLightningLoRA)
+    num_inference_steps: int | None = Field(default=None, ge=1)
+    guidance_scale: float | None = Field(default=None, ge=0)
+    guidance_scale_2: float | None = Field(default=None, ge=0)
+    boundary_ratio: float | None = Field(default=None, gt=0, lt=1)
 
 
 class InspyreNetRmbgPipeline(_Strict):

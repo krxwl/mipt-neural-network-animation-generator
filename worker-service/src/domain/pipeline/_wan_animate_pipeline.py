@@ -36,10 +36,20 @@ DEFAULT_HEIGHT = 480
 DEFAULT_WIDTH = 832
 DEFAULT_NUM_FRAMES = 81
 DEFAULT_NUM_INFERENCE_STEPS = 40
+DEFAULT_LIGHTNING_NUM_INFERENCE_STEPS = 4
 DEFAULT_GUIDANCE_SCALE_HIGH = 3.5
 DEFAULT_GUIDANCE_SCALE_LOW = 3.5
+DEFAULT_LIGHTNING_GUIDANCE_SCALE = 1.0
 DEFAULT_MAX_SEQUENCE_LENGTH = 512
 DEFAULT_BOUNDARY_RATIO = 0.875
+DEFAULT_LIGHTNING_BOUNDARY_RATIO = 0.5
+
+DEFAULT_LORA_REPO_ID = "Kijai/WanVideo_comfy"
+DEFAULT_LORA_WEIGHT_NAME = (
+    "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors"
+)
+DEFAULT_LORA_HIGH_SCALE = 3.0
+DEFAULT_LORA_LOW_SCALE = 1.5
 
 NEGATIVE_PROMPT = (
     "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，"
@@ -99,22 +109,45 @@ def _round_dims(
 
 
 class Wan22ImageToVideoPipeline:
-    _shared: ClassVar[dict[tuple[int, str, str],
+    _shared: ClassVar[dict[tuple[int, str, str, str | None, str | None, float, float],
                            Wan22ImageToVideoPipeline]] = {}
 
     @classmethod
     def shared(
-        cls, device: Device, model_dir: str, hf_path: str,
+        cls,
+        device: Device,
+        model_dir: str,
+        hf_path: str,
+        lora_repo_id: str | None = DEFAULT_LORA_REPO_ID,
+        lora_weight_name: str | None = DEFAULT_LORA_WEIGHT_NAME,
+        lora_high_scale: float = DEFAULT_LORA_HIGH_SCALE,
+        lora_low_scale: float = DEFAULT_LORA_LOW_SCALE,
     ) -> Wan22ImageToVideoPipeline:
-        key = (id(device), model_dir, hf_path)
+        key = (
+            id(device), model_dir, hf_path, lora_repo_id, lora_weight_name,
+            lora_high_scale, lora_low_scale,
+        )
         if key not in cls._shared:
             cls._shared[key] = cls(
-                device=device, model_dir=model_dir, hf_path=hf_path,
+                device=device,
+                model_dir=model_dir,
+                hf_path=hf_path,
+                lora_repo_id=lora_repo_id,
+                lora_weight_name=lora_weight_name,
+                lora_high_scale=lora_high_scale,
+                lora_low_scale=lora_low_scale,
             )
         return cls._shared[key]
 
     def __init__(
-        self, device: Device, model_dir: str, hf_path: str,
+        self,
+        device: Device,
+        model_dir: str,
+        hf_path: str,
+        lora_repo_id: str | None = DEFAULT_LORA_REPO_ID,
+        lora_weight_name: str | None = DEFAULT_LORA_WEIGHT_NAME,
+        lora_high_scale: float = DEFAULT_LORA_HIGH_SCALE,
+        lora_low_scale: float = DEFAULT_LORA_LOW_SCALE,
     ) -> None:
         self._device = device
         self._vae = WanVaeModel(
@@ -130,7 +163,12 @@ class Wan22ImageToVideoPipeline:
             "https://huggingface.co/bullerwins/"
             "Wan2.2-I2V-A14B-GGUF/resolve/main/"
             "wan2.2_i2v_high_noise_14B_Q8_0.gguf"
-            )
+            ),
+            lora_repo_id=lora_repo_id,
+            lora_weight_name=lora_weight_name,
+            lora_prefix="transformer",
+            lora_adapter_name="lightning_high",
+            lora_scale=lora_high_scale,
         )
         self._transformer_low = WanTransformerModel(
             device=device, model_dir=model_dir, hf_path=hf_path,
@@ -140,6 +178,17 @@ class Wan22ImageToVideoPipeline:
             "Wan2.2-I2V-A14B-GGUF/resolve/main/"
             "wan2.2_i2v_low_noise_14B_Q8_0.gguf"
             ),
+            lora_repo_id=lora_repo_id,
+            lora_weight_name=lora_weight_name,
+            # The provided LightX2V checkpoint uses the `transformer.` prefix
+            # for the adapter loaded into either Wan2.2 expert.
+            lora_prefix="transformer",
+            lora_adapter_name="lightning_low",
+            lora_scale=lora_low_scale,
+        )
+
+        self._lora_enabled = (
+            lora_repo_id is not None and lora_weight_name is not None
         )
 
         tokenizer = AutoTokenizer.from_pretrained(
@@ -166,10 +215,10 @@ class Wan22ImageToVideoPipeline:
         height: int = DEFAULT_HEIGHT,
         width: int = DEFAULT_WIDTH,
         num_frames: int = DEFAULT_NUM_FRAMES,
-        num_inference_steps: int = DEFAULT_NUM_INFERENCE_STEPS,
-        guidance_scale: float = DEFAULT_GUIDANCE_SCALE_HIGH,
-        guidance_scale_2: float = DEFAULT_GUIDANCE_SCALE_LOW,
-        boundary_ratio: float = DEFAULT_BOUNDARY_RATIO,
+        num_inference_steps: int | None = None,
+        guidance_scale: float | None = None,
+        guidance_scale_2: float | None = None,
+        boundary_ratio: float | None = None,
         max_sequence_length: int = DEFAULT_MAX_SEQUENCE_LENGTH,
         generator: torch.Generator | None = None,
         latents: torch.Tensor | None = None,
@@ -177,6 +226,27 @@ class Wan22ImageToVideoPipeline:
         output_type: Literal["pil", "latent"] = "pil",
         on_step: OnStep | None = None,
     ) -> list[list[Image.Image]] | torch.Tensor:
+        if num_inference_steps is None:
+            num_inference_steps = (
+                DEFAULT_LIGHTNING_NUM_INFERENCE_STEPS
+                if self._lora_enabled else DEFAULT_NUM_INFERENCE_STEPS
+            )
+        if guidance_scale is None:
+            guidance_scale = (
+                DEFAULT_LIGHTNING_GUIDANCE_SCALE
+                if self._lora_enabled else DEFAULT_GUIDANCE_SCALE_HIGH
+            )
+        if guidance_scale_2 is None:
+            guidance_scale_2 = (
+                DEFAULT_LIGHTNING_GUIDANCE_SCALE
+                if self._lora_enabled else DEFAULT_GUIDANCE_SCALE_LOW
+            )
+        if boundary_ratio is None:
+            boundary_ratio = (
+                DEFAULT_LIGHTNING_BOUNDARY_RATIO
+                if self._lora_enabled else DEFAULT_BOUNDARY_RATIO
+            )
+
         if negative_prompt is None:
             negative_prompt = NEGATIVE_PROMPT
 

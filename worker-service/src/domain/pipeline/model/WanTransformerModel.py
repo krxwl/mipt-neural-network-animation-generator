@@ -19,7 +19,17 @@ DTYPE = torch.bfloat16
 
 class WanTransformerModel(Model):
     def __init__(
-        self, device: Device, model_dir: str, hf_path: str, subfolder: str, gguf_path: str,
+        self,
+        device: Device,
+        model_dir: str,
+        hf_path: str,
+        subfolder: str,
+        gguf_path: str,
+        lora_repo_id: str | None = None,
+        lora_weight_name: str | None = None,
+        lora_prefix: str = "transformer",
+        lora_adapter_name: str = "lightning",
+        lora_scale: float = 1.0,
     ) -> None:
         super().__init__(
             id=f"{hf_path}:{subfolder}",
@@ -32,6 +42,11 @@ class WanTransformerModel(Model):
         self._subfolder = subfolder
         self._transformer: WanTransformer3DModel | None = None
         self._gguf_path = gguf_path
+        self._lora_repo_id = lora_repo_id
+        self._lora_weight_name = lora_weight_name
+        self._lora_prefix = lora_prefix
+        self._lora_adapter_name = lora_adapter_name
+        self._lora_scale = lora_scale
 
         config = WanTransformer3DModel.load_config(
             hf_path, cache_dir=model_dir, subfolder=subfolder,
@@ -54,6 +69,17 @@ class WanTransformerModel(Model):
         )
 
         transformer.to(DEVICE)  # type: ignore[arg-type]
+        if self._lora_repo_id is not None and self._lora_weight_name is not None:
+            transformer.load_lora_adapter(
+                self._lora_repo_id,
+                weight_name=self._lora_weight_name,
+                adapter_name=self._lora_adapter_name,
+                prefix=self._lora_prefix,
+                cache_dir=self._model_dir,
+            )
+            transformer.set_adapters(
+                [self._lora_adapter_name], weights=[self._lora_scale],
+            )
         transformer.eval()
         self._transformer = transformer
 

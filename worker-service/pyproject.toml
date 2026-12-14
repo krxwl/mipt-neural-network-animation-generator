@@ -21,6 +21,7 @@ dependencies = [
     # Common runtime
     "argcomplete>=3.6.3",
     "bitsandbytes>=0.46.1",
+    "peft>=0.13.1",
     "pydantic>=2.13.4",
     "pyyaml>=6.0.3",
     "accelerate>=1.1.0",

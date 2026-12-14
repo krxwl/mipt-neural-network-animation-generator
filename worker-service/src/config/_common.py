@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 
 _DURATION_RE = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(ms|s|m|h)\s*$")
@@ -29,6 +29,15 @@ Duration = Annotated[float, BeforeValidator(_parse_duration)]
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class WanLightningLoRA(_Strict):
+    repo_id: str = "Kijai/WanVideo_comfy"
+    weight_name: str = (
+        "Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank128_bf16.safetensors"
+    )
+    high_noise_scale: float = Field(default=3.0, ge=0)
+    low_noise_scale: float = Field(default=1.5, ge=0)
 
 
 def format_errors(error: ValidationError) -> str:

@@ -241,10 +241,20 @@ class Service:
             model_dir=config.models.dir,
             hf_path=config.capabilities.stand.hf_path,
         )
+        animate_config = config.capabilities.animate
+        lora_config = animate_config.lora
         self._wan22_animate = Wan22AnimatePipeline(
             device=device,
             model_dir=config.models.dir,
-            hf_path=config.capabilities.animate.hf_path,
+            hf_path=animate_config.hf_path,
+            lora_repo_id=lora_config.repo_id if lora_config else None,
+            lora_weight_name=lora_config.weight_name if lora_config else None,
+            lora_high_scale=lora_config.high_noise_scale if lora_config else 1.0,
+            lora_low_scale=lora_config.low_noise_scale if lora_config else 1.0,
+            num_inference_steps=animate_config.num_inference_steps,
+            guidance_scale=animate_config.guidance_scale,
+            guidance_scale_2=animate_config.guidance_scale_2,
+            boundary_ratio=animate_config.boundary_ratio,
         )
         self._inspyre_net_rmbg = InspyreNetRmbgPipeline(
             device=device,
