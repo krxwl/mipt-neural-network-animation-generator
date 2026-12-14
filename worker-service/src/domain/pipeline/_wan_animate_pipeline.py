@@ -161,7 +161,7 @@ class Wan22ImageToVideoPipeline:
             subfolder=TRANSFORMER_SUBFOLDER,
             gguf_path=(
             "https://huggingface.co/bullerwins/"
-            "Wan2.2-I2V-A14B-GGUF/resolve/main/"
+            "Wan2.2-I2V-A14B-GGUF/blob/main/"
             "wan2.2_i2v_high_noise_14B_Q8_0.gguf"
             ),
             lora_repo_id=lora_repo_id,
@@ -175,7 +175,7 @@ class Wan22ImageToVideoPipeline:
             subfolder=TRANSFORMER_2_SUBFOLDER,
             gguf_path=(
             "https://huggingface.co/bullerwins/"
-            "Wan2.2-I2V-A14B-GGUF/resolve/main/"
+            "Wan2.2-I2V-A14B-GGUF/blob/main/"
             "wan2.2_i2v_low_noise_14B_Q8_0.gguf"
             ),
             lora_repo_id=lora_repo_id,
