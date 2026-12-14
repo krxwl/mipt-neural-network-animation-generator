@@ -73,7 +73,7 @@ class WanTransformerModel(Model):
         )
         transformer.set_adapters(
             [LIGHTNING_LORA_ADAPTER],
-            adapter_weights=[self._lora_scale],
+            weights=[self._lora_scale],
         )
         transformer.to(DEVICE)  # type: ignore[arg-type]
         transformer.eval()
