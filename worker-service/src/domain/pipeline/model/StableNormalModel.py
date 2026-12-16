@@ -67,7 +67,8 @@ class StableNormalModel(Model):
         )
         assert isinstance(pipe, StableNormalPipeline)
 
-        pipe.enable_model_cpu_offload(device=torch.device(DEVICE))
+        pipe.to(DEVICE)
+        pipe.prior.to(DEVICE)
         pipe.x_start_pipeline = x_start_pipeline
         # pipe.to(DEVICE)
         # pipe.prior.to(DEVICE, DTYPE)

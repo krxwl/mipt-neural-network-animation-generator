@@ -4,7 +4,7 @@ models:
   dir: "/mnt/disk/worker-service/models"
 
 device:
-  gpu_mem: 76GiB
+  gpu_mem: 50GiB
 
 storage:
   type: aws

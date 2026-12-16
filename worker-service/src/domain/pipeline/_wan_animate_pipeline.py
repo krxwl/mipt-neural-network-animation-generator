@@ -197,7 +197,7 @@ class Wan22ImageToVideoPipeline:
         self._tokenizer = tokenizer
 
         scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(
-            hf_path, cache_dir=model_dir, subfolder="scheduler",
+            hf_path, cache_dir=model_dir, subfolder="scheduler", shift=5.0,
         )
         assert isinstance(scheduler, FlowMatchEulerDiscreteScheduler)
         self._scheduler = scheduler
@@ -300,7 +300,7 @@ class Wan22ImageToVideoPipeline:
             self._device.signal(ModelInferencedEvent(self._vae.id))
         _fire(on_step)
 
-        self._scheduler.set_timesteps(num_inference_steps, device=DEVICE)
+        self._scheduler.set_timesteps(sigmas=[1 - i / num_inference_steps for i in range(num_inference_steps)], device=DEVICE)
         timesteps = cast(torch.Tensor, self._scheduler.timesteps)
         num_train_timesteps = self._scheduler.config.get(
             "num_train_timesteps", 1000)

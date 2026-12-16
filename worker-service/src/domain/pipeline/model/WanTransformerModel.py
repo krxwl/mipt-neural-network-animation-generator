@@ -2,6 +2,7 @@ import torch
 from diffusers.models.transformers.transformer_wan import WanTransformer3DModel
 
 from diffusers import GGUFQuantizationConfig
+from diffusers.loaders.lora_pipeline import WanLoraLoaderMixin
 
 from src.domain.pipeline.model.Model import Model
 from src.domain.worker.device.Device import Device
@@ -70,12 +71,23 @@ class WanTransformerModel(Model):
 
         transformer.to(DEVICE)  # type: ignore[arg-type]
         if self._lora_repo_id is not None and self._lora_weight_name is not None:
-            transformer.load_lora_adapter(
+            state = WanLoraLoaderMixin.lora_state_dict(
                 self._lora_repo_id,
                 weight_name=self._lora_weight_name,
+                cache_dir=self._model_dir,
+            )
+            modules = {name for name, _ in transformer.named_modules()}
+            prefix = self._lora_prefix + "."
+            state = {
+                k: v for k, v in state.items()
+                if k[len(prefix):].rsplit(".lora_", 1)[0] in modules
+            }
+            if not state:
+                raise RuntimeError("LoRA keys do not match the transformer")
+            transformer.load_lora_adapter(
+                state,
                 adapter_name=self._lora_adapter_name,
                 prefix=self._lora_prefix,
-                cache_dir=self._model_dir,
             )
             transformer.set_adapters(
                 [self._lora_adapter_name], weights=[self._lora_scale],
